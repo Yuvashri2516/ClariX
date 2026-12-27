@@ -1,0 +1,92 @@
+{
+  "note": "Temporary mock analytics report generated from analytics/schema.sql",
+  "engine": {
+    "sql": "sqlite3",
+    "numpy": "2.0.2",
+    "pandas_active": false
+  },
+  "kpis": {
+    "total_requests": 6,
+    "total_escalations": 3,
+    "risk_mean": 48.83,
+    "risk_std": 36.51,
+    "risk_p95": 95.25
+  },
+  "decisions": [
+    {
+      "decision": "APPROVE",
+      "total_cases": 2,
+      "avg_risk_score": 6.0,
+      "max_risk_score": 8.0
+    },
+    {
+      "decision": "BLOCK",
+      "total_cases": 2,
+      "avg_risk_score": 94.5,
+      "max_risk_score": 96.0
+    },
+    {
+      "decision": "CLARIFY",
+      "total_cases": 1,
+      "avg_risk_score": 38.0,
+      "max_risk_score": 38.0
+    },
+    {
+      "decision": "REVIEW",
+      "total_cases": 1,
+      "avg_risk_score": 54.0,
+      "max_risk_score": 54.0
+    }
+  ],
+  "root_causes": [
+    {
+      "root_cause": "Rejected Action Override",
+      "incident_count": 2
+    },
+    {
+      "root_cause": "Delivery Slot Drift",
+      "incident_count": 1
+    },
+    {
+      "root_cause": "Ambiguous Customer Phrasing",
+      "incident_count": 1
+    }
+  ],
+  "company_performance": [
+    {
+      "company": "SkyLine Electronics",
+      "total_requests": 2,
+      "approved": 1,
+      "blocked": 1,
+      "avg_confidence": 96.65
+    },
+    {
+      "company": "PulseCare Pharma",
+      "total_requests": 1,
+      "approved": 1,
+      "blocked": 0,
+      "avg_confidence": 97.9
+    },
+    {
+      "company": "NovaMart Retail",
+      "total_requests": 1,
+      "approved": 0,
+      "blocked": 1,
+      "avg_confidence": 98.4
+    },
+    {
+      "company": "FreshCart Direct",
+      "total_requests": 1,
+      "approved": 0,
+      "blocked": 0,
+      "avg_confidence": 91.5
+    },
+    {
+      "company": "Aura Apparel",
+      "total_requests": 1,
+      "approved": 0,
+      "blocked": 0,
+      "avg_confidence": 62.3
+    }
+  ]
+}

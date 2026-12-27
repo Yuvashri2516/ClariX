@@ -1,0 +1,324 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   ClariX Semantic Design Tokens — Light (default) & Dark Themes
+   Built for long enterprise working sessions: calm surfaces, crisp hierarchy,
+   restrained status colour usage, accessible contrast.
+   ============================================================================ */
+
+:root {
+  color-scheme: light;
+  --bg-app: #f7f8fa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f3f6;
+  --bg-hover: #eaeef3;
+
+  --text-primary: #171a21;
+  --text-secondary: #596273;
+  --text-muted: #687386;
+
+  --border-default: #e1e5eb;
+  --border-strong: #c9d1dc;
+
+  --accent: #3454d1;
+  --accent-hover: #2946b8;
+  --accent-soft: #eef2ff;
+  --brand-navy: #14213b;
+  --brand-mark-client: #14213b;
+  --brand-mark-company: #3454d1;
+
+  /* Semantic decision & outcome statuses */
+  --status-approved: #15803d;
+  --status-approved-bg: #ecfdf3;
+  --status-approved-border: #bbf7d0;
+
+  --status-blocked: #b91c1c;
+  --status-blocked-bg: #fef2f2;
+  --status-blocked-border: #fecaca;
+
+  --status-review: #b45309;
+  --status-review-bg: #fffbeb;
+  --status-review-border: #fde68a;
+
+  --status-clarify: #1d4ed8;
+  --status-clarify-bg: #eff6ff;
+  --status-clarify-border: #bfdbfe;
+
+  --status-pending: #475569;
+  --status-pending-bg: #f1f5f9;
+  --status-pending-border: #cbd5e1;
+
+  --shadow-xs: 0 1px 2px rgba(23, 26, 33, 0.04);
+  --shadow-sm: 0 1px 3px rgba(23, 26, 33, 0.06), 0 1px 2px rgba(23, 26, 33, 0.03);
+  --shadow-md: 0 8px 24px rgba(23, 26, 33, 0.09), 0 2px 6px rgba(23, 26, 33, 0.04);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-app: #101216;
+  --bg-surface: #171a20;
+  --bg-subtle: #1e222a;
+  --bg-hover: #252a34;
+
+  --text-primary: #f1f3f5;
+  --text-secondary: #a6afbd;
+  --text-muted: #848fa1;
+
+  --border-default: #2c323d;
+  --border-strong: #3d4554;
+
+  --accent: #91a7ff;
+  --accent-hover: #aabaff;
+  --accent-soft: rgba(145, 167, 255, 0.14);
+  --brand-navy: #14213b;
+  --brand-mark-client: #f1f3f5;
+  --brand-mark-company: #91a7ff;
+
+  --status-approved: #4ade80;
+  --status-approved-bg: rgba(34, 197, 94, 0.12);
+  --status-approved-border: rgba(74, 222, 128, 0.3);
+
+  --status-blocked: #f87171;
+  --status-blocked-bg: rgba(239, 68, 68, 0.12);
+  --status-blocked-border: rgba(248, 113, 113, 0.32);
+
+  --status-review: #fbbf24;
+  --status-review-bg: rgba(245, 158, 11, 0.12);
+  --status-review-border: rgba(251, 191, 36, 0.3);
+
+  --status-clarify: #60a5fa;
+  --status-clarify-bg: rgba(59, 130, 246, 0.12);
+  --status-clarify-border: rgba(96, 165, 250, 0.3);
+
+  --status-pending: #a6afbd;
+  --status-pending-bg: rgba(148, 163, 184, 0.12);
+  --status-pending-border: rgba(148, 163, 184, 0.24);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.36);
+  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.48);
+}
+
+@layer base {
+  html {
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Refined scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  .cx-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .cx-subpanel {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+  }
+
+  .cx-input {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+
+  .cx-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .cx-input:hover:not(:disabled) {
+    border-color: var(--border-strong);
+  }
+
+  .cx-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .cx-btn-primary {
+    background-color: var(--accent);
+    color: #ffffff;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1;
+    transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+  }
+
+  .dark .cx-btn-primary {
+    color: #0e1320;
+    font-weight: 600;
+  }
+
+  .cx-btn-primary:hover:not(:disabled) {
+    background-color: var(--accent-hover);
+  }
+
+  .cx-btn-primary:active:not(:disabled) {
+    transform: translateY(0.5px);
+  }
+
+  .cx-btn-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .cx-btn-secondary {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .cx-btn-secondary:hover:not(:disabled) {
+    background-color: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
+
+  .cx-btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .cx-btn-danger {
+    background-color: var(--status-blocked-bg);
+    border: 1px solid var(--status-blocked-border);
+    color: var(--status-blocked);
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1;
+    transition: opacity 0.15s ease, filter 0.15s ease;
+  }
+
+  .cx-btn-danger:hover:not(:disabled) {
+    filter: brightness(0.97);
+  }
+
+  .cx-btn-ghost {
+    background-color: transparent;
+    border: 1px solid transparent;
+    color: var(--text-secondary);
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .cx-btn-ghost:hover:not(:disabled) {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  .cx-table-header {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.01em;
+    text-align: left;
+    border-bottom: 1px solid var(--border-default);
+    background-color: var(--bg-subtle);
+  }
+
+  .cx-mono {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom ClariX symbol loading animation */
+.clarix-symbol-loader .clarix-path-left {
+  transform-origin: 12px 16px;
+  animation: clarixConvergeLeft 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.clarix-symbol-loader .clarix-path-right {
+  transform-origin: 20px 16px;
+  animation: clarixConvergeRight 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes clarixConvergeLeft {
+  0%, 100% { transform: translateX(-1.5px); opacity: 0.75; }
+  50% { transform: translateX(0.4px); opacity: 1; }
+}
+
+@keyframes clarixConvergeRight {
+  0%, 100% { transform: translateX(1.5px); opacity: 0.75; }
+  50% { transform: translateX(-0.4px); opacity: 1; }
+}
+
+/* Subtle dot pattern for the calm login specimen panel */
+.cx-login-grid {
+  background-image: radial-gradient(var(--border-strong) 0.85px, transparent 0.85px);
+  background-size: 20px 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clarix-symbol-loader .clarix-path-left,
+  .clarix-symbol-loader .clarix-path-right,
+  .animate-fade-in,
+  .animate-slide-in {
+    animation: none !important;
+  }
+}
+
+/* Recharts tooltip matched to active theme */
+.recharts-default-tooltip {
+  background-color: var(--bg-surface) !important;
+  border: 1px solid var(--border-default) !important;
+  border-radius: 8px !important;
+  box-shadow: var(--shadow-md) !important;
+  color: var(--text-primary) !important;
+  font-size: 12px !important;
+}
