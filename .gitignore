@@ -277,3 +277,46 @@ logs/
 # Operating system
 .DS_Store
 Thumbs.db
+# ClariX local backups
+/backups/
+
+# Local experiment logs
+/evaluation/logs/
+
+# Temporary Excel files
+~$*.xlsx
+~$*.xls
+
+# Original and duplicate workbooks
+/datasets/annotated/*_original.xlsx
+/datasets/annotated/*_backup.xlsx
+/datasets/human_collection_template.xlsx
+
+# Raw performance measurements
+/evaluation/reports/raw_latency_measurements.csv
+
+# Local benchmark environment
+/evaluation/reports/benchmark_environment.json
+
+# Python-generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Local editor settings
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.bak
+*.log
