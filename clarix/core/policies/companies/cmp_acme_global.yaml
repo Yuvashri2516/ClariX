@@ -1,0 +1,85 @@
+# ClariX Stage 2 Example IT Company Policy (Acme Global — Synthetic Development Record)
+# Demonstrates tenant-specific YAML rules decoupled from HTTP routes and engine code.
+
+policy_id: "pol_acme_it"
+policy_version: "acme-it-policy-v2.0.0"
+company_id: "cmp_acme_global"
+industry: "it_services"
+decision_engine_version: "clarix-engine-v2.0.0"
+environment_scope: "simulation"
+
+allowed_action_types:
+  - "deploy_build"
+  - "rollback_build"
+  - "update_ui"
+  - "update_config"
+  - "update_service"
+  - "close_ticket"
+  - "grant_access"
+  - "update_deadline"
+
+disallowed_action_types:
+  - "modify_schema"
+
+allowed_environments:
+  - "dev"
+  - "testing"
+  - "uat"
+  - "staging"
+
+restricted_environments:
+  - "production"
+
+high_risk_environments:
+  - "production"
+
+allowed_project_ids:
+  - "PRJ-BILLING"
+  - "PRJ-PORTAL"
+  - "PRJ-PAYROLL"
+  - "PRJ-CRM"
+
+allowed_scopes:
+  - "application"
+  - "ui"
+  - "config"
+  - "access"
+  - "documentation"
+
+high_impact_actions:
+  - "update_database"
+  - "update_ui_and_database"
+  - "modify_schema"
+  - "grant_access"
+
+explicit_restrictions:
+  - rule_id: "POL-ACME-PROD-BLOCK"
+    action_type: "deploy_build"
+    environment: "production"
+    reason: "Acme development policy prohibits production deployments in simulator mode."
+    severity: "CRITICAL"
+  - rule_id: "POL-ACME-DB-SCHEMA-BLOCK"
+    action_type: "modify_schema"
+    reason: "Direct schema modification is disallowed by Acme company policy."
+    severity: "CRITICAL"
+
+require_client_confirmation: true
+require_evidence_to_close_ticket: true
+required_outcome_evidence_types:
+  - "deployment_log"
+  - "smoke_test"
+high_impact_review_required: true
+enforce_deadline_constraints: true
+enforce_commitments: true
+
+required_approval_roles:
+  - "support_agent"
+  - "company_admin"
+
+approval_ttl_seconds: 300
+
+confidence_thresholds:
+  min_confidence_for_auto_approve: 0.75
+  min_confidence_for_high_impact: 0.85
+
+notes: "Synthetic IT company policy for primary Stage 2 hackathon demonstration."

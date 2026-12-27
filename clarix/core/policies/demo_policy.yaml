@@ -1,0 +1,28 @@
+# ClariX Stage 1 Demonstration Policy Configuration
+# Safe YAML data only (loaded exclusively via yaml.safe_load).
+# This policy governs isolated Stage 1 preview evaluations — NOT production enforcement.
+
+policy_version: "demo-policy-v1.0.0"
+decision_engine_version: "demo-engine-v0.1.0"
+environment_scope: "demo"
+
+thresholds:
+  min_confidence_for_auto_approve: 0.75
+  require_confirmed_receipt_for_approve: true
+  high_risk_environments:
+    - "production"
+  require_evidence_to_close_ticket: true
+
+rules:
+  block_on_outdated_receipt: true
+  block_on_explicit_rejection: true
+  block_on_environment_mismatch: true
+  block_on_scope_mismatch: true
+  block_on_build_version_mismatch: true
+  block_on_action_type_mismatch: true
+  clarify_on_ambiguity_flags: true
+  clarify_on_low_confidence: true
+  review_on_conflicting_instructions: true
+  block_close_without_evidence: true
+
+notes: "Stage 1 deterministic demo rules for OpenVerse '26 backend prototype."

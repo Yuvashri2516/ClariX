@@ -1,0 +1,73 @@
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clarix"
+version = "0.1.0"
+description = "ClariX — AI-powered client intent verification and service resolution intelligence backend (Stage 1 foundation)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary - TEAM ASTRA (OpenVerse '26)" }
+authors = [
+    { name = "Tamilvanan G" },
+]
+keywords = ["clarix", "apiflask", "pydantic", "intent-verification", "backend"]
+dependencies = [
+    "apiflask>=3.0,<4.0",
+    "pydantic>=2.8,<3.0",
+    "SQLAlchemy>=2.0,<3.0",
+    "PyYAML>=6.0,<7.0",
+    "itsdangerous>=2.2,<3.0",
+    "python-dotenv>=1.0,<2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0,<10.0",
+    "ruff>=0.8,<1.0",
+]
+
+[project.scripts]
+clarix-dev = "api.app:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["clarix*", "api*"]
+exclude = [
+    "analytics*",
+    "company_configs*",
+    "datasets*",
+    "demo_companies*",
+    "docs*",
+    "evaluation*",
+    "examples*",
+    "frontend*",
+    "models*",
+    "presentation*",
+    "scripts*",
+    "tests*",
+    "training*",
+]
+
+[tool.setuptools.package-data]
+clarix = ["core/policies/*.yaml", "core/policies/companies/*.yaml"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests/backend"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers --strict-config"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["."]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

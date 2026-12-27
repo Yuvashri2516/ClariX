@@ -1,0 +1,9 @@
+# Reproducible runtime dependencies for ClariX Stage 1 backend.
+# Canonical declaration lives in pyproject.toml.
+# Install editable package + runtime deps via: pip install -e .
+apiflask>=3.0,<4.0
+pydantic>=2.8,<3.0
+SQLAlchemy>=2.0,<3.0
+PyYAML>=6.0,<7.0
+itsdangerous>=2.2,<3.0
+python-dotenv>=1.0,<2.0

@@ -1,0 +1,6 @@
+# Reproducible development & QA dependencies for ClariX Stage 1 backend.
+# Canonical declaration lives in pyproject.toml [project.optional-dependencies].dev.
+# Install editable package + dev deps via: pip install -e ".[dev]"
+-r requirements.txt
+pytest>=8.0,<10.0
+ruff>=0.8,<1.0

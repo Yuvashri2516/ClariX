@@ -1,0 +1,38 @@
+# Synthetic Food Delivery compatibility policy (industry-independent demonstration)
+
+policy_id: "pol_food_demo"
+policy_version: "food-policy-v2.0.0"
+company_id: "cmp_food_demo"
+industry: "food_delivery"
+decision_engine_version: "clarix-engine-v2.0.0"
+environment_scope: "simulation"
+
+allowed_action_types:
+  - "issue_refund"
+  - "cancel_order"
+  - "update_service"
+  - "close_ticket"
+
+disallowed_action_types:
+  - "modify_schema"
+
+allowed_environments:
+  - "uat"
+  - "staging"
+
+high_risk_environments:
+  - "production"
+
+high_impact_actions:
+  - "issue_refund"
+  - "cancel_order"
+
+irreversible_actions:
+  - "issue_refund"
+  - "cancel_order"
+
+require_client_confirmation: true
+require_evidence_to_close_ticket: true
+high_impact_review_required: true
+approval_ttl_seconds: 300
+notes: "Preserves compatibility with teammate Food Delivery scenarios."
