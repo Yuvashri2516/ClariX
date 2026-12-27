@@ -1,0 +1,811 @@
+{
+  "info": {
+    "name": "ClariX Simulated Business APIs",
+    "_postman_id": "clarix-simulated-apis-v21",
+    "description": "Postman collection covering all 9 Retail / E-commerce routes and all 8 Food Delivery routes, including happy paths, missing/invalid company_id, cross-company isolation (403), invalid references (404), validation errors (400), and conflict handling (409).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Retail / E-commerce API",
+      "item": [
+        {
+          "name": "01 - Health Check (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{retail_base_url}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Service is retail_ecommerce_api', function () { const j = pm.response.json(); pm.expect(j.service).to.eql('retail_ecommerce_api'); pm.expect(j.status).to.eql('ok'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 - List Orders Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Company-Id", "value": "{{retail_company_id}}" }],
+            "url": "{{retail_base_url}}/api/retail/orders?company_id={{retail_company_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns only company 1 orders', function () { const refs = pm.response.json().orders.map(o => o.order_ref); pm.expect(refs).to.include('RET-1001'); pm.expect(refs).to.not.include('RET-9001'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 - List Orders Missing company_id (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{retail_base_url}}/api/retail/orders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 - List Orders Invalid company_id (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{retail_base_url}}/api/retail/orders?company_id=abc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 - List Orders Non-Positive company_id (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{retail_base_url}}/api/retail/orders?company_id=0"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 - Get Order Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{retail_base_url}}/api/retail/orders/{{retail_order_ref}}?company_id={{retail_company_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Includes order and evidence', function () { const j = pm.response.json(); pm.expect(j.order.order_ref).to.eql('RET-1001'); pm.expect(j.evidence.source).to.eql('retail_ecommerce_api'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 - Get Order Cross-Company Access Denied (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{retail_base_url}}/api/retail/orders/{{retail_other_order_ref}}?company_id={{retail_company_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 - Get Order Not Found (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{retail_base_url}}/api/retail/orders/RET-DOES-NOT-EXIST?company_id={{retail_company_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 - Get Delivery Status Delayed (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{retail_base_url}}/api/retail/orders/{{retail_delayed_order_ref}}/delivery?company_id={{retail_company_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Delayed evidence details include timestamps', function () { const j = pm.response.json(); pm.expect(j.delivery_status).to.eql('delayed'); pm.expect(j.evidence.expected_value).to.be.null; pm.expect(j.evidence.details).to.have.property('promised_delivery_at'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 - Get Delivery Cross-Company Denied (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{retail_base_url}}/api/retail/orders/{{retail_other_order_ref}}/delivery?company_id={{retail_company_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 - Create Replacement Invalid Quantity (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"company_id\": {{retail_company_id}}, \"reason\": \"damaged\", \"quantity\": 99}"
+            },
+            "url": "{{retail_base_url}}/api/retail/orders/{{retail_order_ref}}/replacements"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 - Create Replacement Missing Reason (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"company_id\": {{retail_company_id}}, \"quantity\": 1}"
+            },
+            "url": "{{retail_base_url}}/api/retail/orders/{{retail_order_ref}}/replacements"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 - Create Replacement Success (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"company_id\": {{retail_company_id}}, \"reason\": \"scratched casing\", \"quantity\": 1, \"status\": \"completed\"}"
+            },
+            "url": "{{retail_base_url}}/api/retail/orders/{{retail_order_ref}}/replacements"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Evidence is completed', function () { pm.expect(pm.response.json().evidence.observed_status).to.eql('completed'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 - List Replacements Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{retail_base_url}}/api/retail/orders/{{retail_order_ref}}/replacements?company_id={{retail_company_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Has replacement list', function () { pm.expect(pm.response.json().replacements.length).to.be.at.least(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 - Create Refund Exceeds Balance (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"company_id\": {{retail_company_id}}, \"amount\": 500.0, \"reason\": \"too high\"}"
+            },
+            "url": "{{retail_base_url}}/api/retail/orders/{{retail_order_ref}}/refunds"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 - Create Refund Invalid Negative Amount (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"company_id\": {{retail_company_id}}, \"amount\": -10, \"reason\": \"invalid\"}"
+            },
+            "url": "{{retail_base_url}}/api/retail/orders/{{retail_order_ref}}/refunds"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17 - Create Refund Success (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"company_id\": {{retail_company_id}}, \"amount\": 30.0, \"reason\": \"courtesy partial refund\", \"status\": \"completed\"}"
+            },
+            "url": "{{retail_base_url}}/api/retail/orders/{{retail_order_ref}}/refunds"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Refund amount matches', function () { pm.expect(pm.response.json().refund.amount).to.eql(30.0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18 - List Refunds Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{retail_base_url}}/api/retail/orders/{{retail_refunded_order_ref}}/refunds?company_id={{retail_company_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Has seeded refund', function () { pm.expect(pm.response.json().refunds[0].amount).to.eql(45.0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19 - Get Evidence Refund (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{retail_base_url}}/api/retail/orders/{{retail_refunded_order_ref}}/evidence?company_id={{retail_company_id}}&action=refund"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('BusinessEvidence contract valid', function () { const j = pm.response.json(); pm.expect(j.source).to.eql('retail_ecommerce_api'); pm.expect(j.observed_status).to.eql('completed'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20 - Get Evidence Invalid Action (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{retail_base_url}}/api/retail/orders/{{retail_refunded_order_ref}}/evidence?company_id={{retail_company_id}}&action=unknown"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Food Delivery API",
+      "item": [
+        {
+          "name": "01 - Health Check (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{food_base_url}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Service is food_delivery_api', function () { const j = pm.response.json(); pm.expect(j.service).to.eql('food_delivery_api'); pm.expect(j.status).to.eql('ok'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 - List Orders Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Company-Id", "value": "{{food_company_id}}" }],
+            "url": "{{food_base_url}}/api/food/orders?company_id={{food_company_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns only company 2 orders', function () { const refs = pm.response.json().orders.map(o => o.order_ref); pm.expect(refs).to.include('FD-2001'); pm.expect(refs).to.not.include('FD-9001'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 - List Orders Missing company_id (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{food_base_url}}/api/food/orders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 - List Orders Invalid company_id (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{food_base_url}}/api/food/orders?company_id=-2"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 - Get Order Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{food_base_url}}/api/food/orders/{{food_order_ref}}?company_id={{food_company_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Order includes items', function () { pm.expect(pm.response.json().order.items.length).to.eql(3); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 - Get Order Cross-Company Access Denied (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{food_base_url}}/api/food/orders/{{food_other_order_ref}}?company_id={{food_company_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 - Get Order Not Found (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{food_base_url}}/api/food/orders/FD-DOES-NOT-EXIST?company_id={{food_company_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 - Get Delivery Status Late Order (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{food_base_url}}/api/food/orders/{{food_delivered_order_ref}}/delivery?company_id={{food_company_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Timestamps stored in evidence.details', function () { const e = pm.response.json().evidence; pm.expect(e.expected_value).to.be.null; pm.expect(e.details).to.have.property('delivered_at'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 - Cancel Item Missing Reason (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"company_id\": {{food_company_id}}}"
+            },
+            "url": "{{food_base_url}}/api/food/orders/{{food_order_ref}}/items/{{food_cancel_item_ref}}/cancel"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 - Cancel Item Not Found (404)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"company_id\": {{food_company_id}}, \"reason\": \"wrong ref\"}"
+            },
+            "url": "{{food_base_url}}/api/food/orders/{{food_order_ref}}/items/ITEM-999/cancel"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 - Cancel Item Success (200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"company_id\": {{food_company_id}}, \"reason\": \"out of stock\"}"
+            },
+            "url": "{{food_base_url}}/api/food/orders/{{food_order_ref}}/items/{{food_cancel_item_ref}}/cancel"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Order is partially_cancelled', function () { pm.expect(pm.response.json().order_status).to.eql('partially_cancelled'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 - Cancel Already Cancelled Item Conflict (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"company_id\": {{food_company_id}}, \"reason\": \"duplicate cancel\"}"
+            },
+            "url": "{{food_base_url}}/api/food/orders/{{food_order_ref}}/items/{{food_cancel_item_ref}}/cancel"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 - Cancel Item On Delivered Order Conflict (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"company_id\": {{food_company_id}}, \"reason\": \"too late\"}"
+            },
+            "url": "{{food_base_url}}/api/food/orders/{{food_delivered_order_ref}}/items/ITEM-1/cancel"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 - Create Refund Exceeds Balance (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"company_id\": {{food_company_id}}, \"amount\": 100.0, \"reason\": \"too high\"}"
+            },
+            "url": "{{food_base_url}}/api/food/orders/{{food_order_ref}}/refunds"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 - Create Refund Success (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"company_id\": {{food_company_id}}, \"amount\": 8.0, \"reason\": \"cancelled mango lassi\", \"status\": \"completed\"}"
+            },
+            "url": "{{food_base_url}}/api/food/orders/{{food_order_ref}}/refunds"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Evidence is completed', function () { pm.expect(pm.response.json().evidence.observed_status).to.eql('completed'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 - List Refunds Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{food_base_url}}/api/food/orders/{{food_order_ref}}/refunds?company_id={{food_company_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Refund list populated', function () { pm.expect(pm.response.json().refunds.length).to.be.at.least(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17 - Get Evidence Cancellation (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{food_base_url}}/api/food/orders/{{food_order_ref}}/evidence?company_id={{food_company_id}}&action=cancellation"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Evidence matches ITEM-3', function () { const j = pm.response.json(); pm.expect(j.source).to.eql('food_delivery_api'); pm.expect(j.actual_value).to.eql('ITEM-3'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18 - Get Evidence Invalid Action (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{food_base_url}}/api/food/orders/{{food_order_ref}}/evidence?company_id={{food_company_id}}&action=invalid"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
